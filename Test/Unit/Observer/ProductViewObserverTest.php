@@ -21,223 +21,51 @@
 
 namespace Chessio\Matomo\Test\Unit\Observer;
 
-use Magento\Framework\TestFramework\Unit\Helper\ObjectManager;
+use Chessio\Matomo\Helper\Data;
+use Chessio\Matomo\Observer\ProductViewObserver;
+use Chessio\Matomo\Test\Unit\CreatesTracker;
+use Magento\Catalog\Model\Category;
+use Magento\Catalog\Model\Product;
+use Magento\Framework\Event;
+use Magento\Framework\Event\Observer;
+use PHPUnit\Framework\TestCase;
 
-/**
- * Test for \Chessio\Matomo\Observer\ProductViewObserver
- *
- */
-class ProductViewObserverTest extends \PHPUnit\Framework\TestCase
+class ProductViewObserverTest extends TestCase
 {
+    use CreatesTracker;
 
-    /**
-     * Product view observer (test subject) instance
-     *
-     * @var \Chessio\Matomo\Observer\ProductViewObserver $_observer
-     */
-    protected $_observer;
-
-    /**
-     * Matomo tracker mock object
-     *
-     * @var \PHPUnit_Framework_MockObject_MockObject $_trackerMock
-     */
-    protected $_trackerMock;
-
-    /**
-     * Matomo data helper mock object
-     *
-     * @var \PHPUnit_Framework_MockObject_MockObject $_dataHelperMock
-     */
-    protected $_dataHelperMock;
-
-    /**
-     * Event mock object
-     *
-     * @var \PHPUnit_Framework_MockObject_MockObject $_eventMock
-     */
-    protected $_eventMock;
-
-    /**
-     * Event observer mock object
-     *
-     * @var \PHPUnit_Framework_MockObject_MockObject $_eventObserverMock
-     */
-    protected $_eventObserverMock;
-
-    /**
-     * Product model mock object
-     *
-     * @var \PHPUnit_Framework_MockObject_MockObject $_productMock
-     */
-    protected $_productMock;
-
-    /**
-     * Category model mock object
-     *
-     * @var \PHPUnit_Framework_MockObject_MockObject $_categoryMock
-     */
-    protected $_categoryMock;
-
-    /**
-     * Set up
-     *
-     * @return void
-     */
-    public function setUp(): void
-    {
-        $className = \Chessio\Matomo\Observer\ProductViewObserver::class;
-        $objectManager = new ObjectManager($this);
-        $arguments = $objectManager->getConstructArguments($className);
-        $this->_trackerMock = $this->createPartialMock(
-            \Chessio\Matomo\Model\Tracker::class,
-            ['setEcommerceView']
-        );
-        $arguments['matomoTracker'] = $this->_trackerMock;
-        $this->_observer = $objectManager->getObject($className, $arguments);
-        $this->_dataHelperMock = $arguments['dataHelper'];
-        $this->_eventMock = $this->createPartialMock(
-            \Magento\Framework\Event::class,
-            ['getProduct']
-        );
-        $this->_eventObserverMock = $this->createMock(
-            \Magento\Framework\Event\Observer::class
-        );
-        $this->_productMock = $this->createPartialMock(
-            \Magento\Catalog\Model\Product::class,
-            ['getCategory', 'getSku', 'getName', 'getFinalPrice']
-        );
-        $this->_categoryMock = $this->createPartialMock(
-            \Magento\Catalog\Model\Category::class,
-            ['getName']
-        );
-    }
-
-    /**
-     * Data provicer for `testExecute'
-     *
-     * @return array
-     */
-    public function executeDataProvider()
+    public static function productViews()
     {
         return [
-            ['sku1', 'Product Name #1', 123.45],
-            ['sku2', 'Product Name #2', '234.56', 'Categor Name #1']
+            [true, 123.45, null],
+            [true, '234.56', 'Some category'],
+            [false, 123.45, null]
         ];
     }
 
     /**
-     * Test for \Chessio\Matomo\Observer\ProductViewObserver::execute where
-     * tracking is enabled.
-     *
-     * @param string $sku
-     * @param string $name
-     * @param float $price
-     * @param string|null $category
-     * @return void
-     * @dataProvider executeDataProvider
+     * @dataProvider productViews
      */
-    public function testExecuteWithTrackingEnabled(
-        $sku,
-        $name,
-        $price,
-        $category = null
-    ) {
-        // Enable tracking
-        $this->_dataHelperMock
-            ->expects($this->once())
-            ->method('isTrackingEnabled')
-            ->willReturn(true);
-
-        // Prepare event observer mock
-        $this->_eventObserverMock
-            ->expects($this->once())
-            ->method('getEvent')
-            ->willReturn($this->_eventMock);
-        $this->_eventMock
-            ->expects($this->once())
-            ->method('getProduct')
-            ->willReturn($this->_productMock);
-
-        // Prepare product mock
-        $methodMap = [
-            'getSku'        => $sku,
-            'getName'       => $name,
-            'getFinalPrice' => $price
-        ];
-        foreach ($methodMap as $method => $returnValue) {
-            $this->_productMock
-                ->expects($this->once())
-                ->method($method)
-                ->willReturn($returnValue);
-        }
-
-        // Prepare category mock if category name was provided
-        if ($category !== null) {
-            $this->_productMock
-                ->expects($this->once())
-                ->method('getCategory')
-                ->willReturn($this->_categoryMock);
-            $this->_categoryMock
-                ->expects($this->once())
-                ->method('getName')
-                ->willReturn($category);
-        }
-
-        // Make sure trackers' `setEcommerceView' is called exactly once.
-        $this->_trackerMock
-            ->expects($this->once())
-            ->method('setEcommerceView')
-            ->with(
-                $sku,
-                $name,
-                // Category should be FALSE if product has no category
-                ($category === null) ? false : $category,
-                (float) $price
-            )
-            ->willReturn($this->_trackerMock);
-
-        // Assert that `execute' returns $this
-        $this->assertSame(
-            $this->_observer,
-            $this->_observer->execute($this->_eventObserverMock)
-        );
-    }
-
-    /**
-     * Test for \Chessio\Matomo\Observer\ProductViewObserver::execute where
-     * tracking is disabled.
-     *
-     * @return void
-     */
-    public function testExecuteWithTrackingDisabled()
+    public function testExecute($enabled, $price, $categoryName)
     {
-        // Disable tracking
-        $this->_dataHelperMock
-            ->expects($this->once())
-            ->method('isTrackingEnabled')
-            ->willReturn(false);
+        $helper = $this->createMock(Data::class);
+        $helper->method('isTrackingEnabled')->willReturn($enabled);
+        $category = null;
+        if ($categoryName !== null) {
+            $category = $this->createMock(Category::class);
+            $category->method('getName')->willReturn($categoryName);
+        }
+        $product = $this->createMock(Product::class);
+        $product->method('getSku')->willReturn('sku1');
+        $product->method('getName')->willReturn('Sample product');
+        $product->method('getCategory')->willReturn($category);
+        $product->method('getFinalPrice')->willReturn($price);
+        $observer = new Observer(['event' => new Event(['product' => $product])]);
+        $tracker = $this->createTracker();
+        $subject = new ProductViewObserver($tracker, $helper);
 
-        // Provide access to event and product though they should preferably
-        // never be touched when tracking is disabled.
-        $this->_eventObserverMock
-            ->expects($this->any())
-            ->method('getEvent')
-            ->willReturn($this->_eventMock);
-        $this->_eventMock
-            ->expects($this->any())
-            ->method('getProduct')
-            ->willReturn($this->_productMock);
-
-        // Make sure trackers' `setEcommerceView' is never called.
-        $this->_trackerMock
-            ->expects($this->never())
-            ->method('setEcommerceView');
-
-        // Assert that `execute' returns $this
-        $this->assertSame(
-            $this->_observer,
-            $this->_observer->execute($this->_eventObserverMock)
-        );
+        $this->assertSame($subject, $subject->execute($observer));
+        $expected = $enabled ? [['setEcommerceView', 'sku1', 'Sample product', $categoryName ?? false, $price]] : [];
+        $this->assertSame($expected, $tracker->toArray());
     }
 }

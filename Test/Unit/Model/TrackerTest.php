@@ -117,7 +117,7 @@ class TrackerTest extends \PHPUnit\Framework\TestCase
      *
      * @return array
      */
-    public function trackerActionDataProvider()
+    public static function trackerActionDataProvider()
     {
         return [
             ['trackEvent',      ['category', 'action', 'name', 1]],

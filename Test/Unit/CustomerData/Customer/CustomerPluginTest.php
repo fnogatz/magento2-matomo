@@ -100,7 +100,7 @@ class CustomerPluginTest extends \PHPUnit\Framework\TestCase
      *
      * @return array
      */
-    public function testafterGetSectionDataDataProvider()
+    public static function sectionDataProvider()
     {
         return [
             [false, 1,    'p',  'UID1'],
@@ -119,7 +119,7 @@ class CustomerPluginTest extends \PHPUnit\Framework\TestCase
      * @param string|null $provider
      * @param string $userId
      * @return void
-     * @dataProvider testafterGetSectionDataDataProvider
+     * @dataProvider sectionDataProvider
      */
     public function testafterGetSectionData(
         $enabled,

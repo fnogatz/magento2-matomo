@@ -59,13 +59,13 @@ class CartPlugin
     /**
      * Constructor
      *
-     * @param \Magento\Checkout\Model\Session\Proxy $checkoutSession
+     * @param \Magento\Checkout\Model\Session $checkoutSession
      * @param \Chessio\Matomo\Helper\Data $dataHelper
      * @param \Chessio\Matomo\Helper\Tracker $trackerHelper
      * @param \Chessio\Matomo\Model\TrackerFactory $trackerFactory
      */
     public function __construct(
-        \Magento\Checkout\Model\Session\Proxy $checkoutSession,
+        \Magento\Checkout\Model\Session $checkoutSession,
         \Chessio\Matomo\Helper\Data $dataHelper,
         \Chessio\Matomo\Helper\Tracker $trackerHelper,
         \Chessio\Matomo\Model\TrackerFactory $trackerFactory

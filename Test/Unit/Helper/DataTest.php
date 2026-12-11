@@ -145,7 +145,7 @@ class DataTest extends \PHPUnit\Framework\TestCase
      *
      * @return array
      */
-    public function isTrackingEnabledDataProvider()
+    public static function isTrackingEnabledDataProvider()
     {
         return [
             [true,  'matomo.example.org', 1, true],
@@ -183,7 +183,7 @@ class DataTest extends \PHPUnit\Framework\TestCase
      *
      * @return array
      */
-    public function phpScriptUrlDataProvider()
+    public static function phpScriptUrlDataProvider()
     {
         return [
             [
@@ -254,7 +254,7 @@ class DataTest extends \PHPUnit\Framework\TestCase
      *
      * @return array
      */
-    public function jsScriptUrlDataProvider()
+    public static function jsScriptUrlDataProvider()
     {
         return [
             [
@@ -332,7 +332,7 @@ class DataTest extends \PHPUnit\Framework\TestCase
      *
      * @return array
      */
-    public function isLinkTrackingEnabledDataProvider()
+    public static function isLinkTrackingEnabledDataProvider()
     {
         return [
             [true,  true,  'matomo.example.org', 1, true],

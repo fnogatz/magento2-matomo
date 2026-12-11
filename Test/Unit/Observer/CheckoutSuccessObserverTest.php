@@ -73,18 +73,18 @@ class CheckoutSuccessObserverTest extends \PHPUnit\Framework\TestCase
     protected $_searchCriteriaBuilderMock;
 
     /**
-     * Event observer mock object
+     * Event observer
      *
-     * @var \PHPUnit_Framework_MockObject_MockObject $_eventObserverMock
+     * @var \Magento\Framework\Event\Observer
      */
-    protected $_eventObserverMock;
+    protected $_eventObserver;
 
     /**
-     * Event mock object
+     * Event
      *
-     * @var \PHPUnit_Framework_MockObject_MockObject $_eventMock
+     * @var \Magento\Framework\Event
      */
-    protected $_eventMock;
+    protected $_event;
 
     /**
      * Setup
@@ -105,17 +105,8 @@ class CheckoutSuccessObserverTest extends \PHPUnit\Framework\TestCase
         $this->_orderRepositoryMock = $arguments['orderRepository'];
         $this->_searchCriteriaBuilderMock = $arguments['searchCriteriaBuilder'];
 
-        $this->_eventMock = $this->createPartialMock(
-            \Magento\Framework\Event::class,
-            ['getOrderIds']
-        );
-        $this->_eventObserverMock = $this->createMock(
-            \Magento\Framework\Event\Observer::class
-        );
-        $this->_eventObserverMock
-            ->expects($this->any())
-            ->method('getEvent')
-            ->willReturn($this->_eventMock);
+        $this->_event = new \Magento\Framework\Event();
+        $this->_eventObserver = new \Magento\Framework\Event\Observer(['event' => $this->_event]);
     }
 
     /**
@@ -136,10 +127,7 @@ class CheckoutSuccessObserverTest extends \PHPUnit\Framework\TestCase
             ->method('isTrackingEnabled')
             ->willReturn(true);
 
-        $this->_eventMock
-            ->expects($this->atLeastOnce())
-            ->method('getOrderIds')
-            ->willReturn(array_keys($orders));
+        $this->_event->setData('order_ids', array_keys($orders));
 
         $this->_searchCriteriaBuilderMock
             ->expects($this->once())
@@ -175,7 +163,7 @@ class CheckoutSuccessObserverTest extends \PHPUnit\Framework\TestCase
 
         $this->assertSame(
             $this->_testSubject,
-            $this->_testSubject->execute($this->_eventObserverMock)
+            $this->_testSubject->execute($this->_eventObserver)
         );
     }
 
@@ -192,10 +180,7 @@ class CheckoutSuccessObserverTest extends \PHPUnit\Framework\TestCase
             ->method('isTrackingEnabled')
             ->willReturn(false);
 
-        $this->_eventMock
-            ->expects($this->any())
-            ->method('getOrderIds')
-            ->willReturn([1]);
+        $this->_event->setData('order_ids', [1]);
 
         $this->_searchCriteriaBuilderMock
             ->expects($this->never())
@@ -215,7 +200,7 @@ class CheckoutSuccessObserverTest extends \PHPUnit\Framework\TestCase
 
         $this->assertSame(
             $this->_testSubject,
-            $this->_testSubject->execute($this->_eventObserverMock)
+            $this->_testSubject->execute($this->_eventObserver)
         );
     }
 }

@@ -21,6 +21,7 @@
 
 namespace Chessio\Matomo\Test\Unit\Helper;
 
+use Chessio\Matomo\Test\Unit\CreatesTracker;
 use Magento\Framework\TestFramework\Unit\Helper\ObjectManager;
 
 /**
@@ -29,6 +30,7 @@ use Magento\Framework\TestFramework\Unit\Helper\ObjectManager;
  */
 class TrackerTest extends \PHPUnit\Framework\TestCase
 {
+    use CreatesTracker;
 
     /**
      * Matomo tracker helper (test subject) instance
@@ -58,24 +60,7 @@ class TrackerTest extends \PHPUnit\Framework\TestCase
             \Chessio\Matomo\Helper\Tracker::class
         );
 
-        // Create tracker instance
-        $class = \Chessio\Matomo\Model\Tracker::class;
-        $arguments = $objectManager->getConstructArguments($class, [
-            'actionFactory' => $this->createPartialMock(
-                \Chessio\Matomo\Model\Tracker\ActionFactory::class,
-                ['create']
-            )
-        ]);
-        $arguments['actionFactory']
-            ->expects($this->any())
-            ->method('create')
-            ->willReturnCallback(function ($data) {
-                return new \Chessio\Matomo\Model\Tracker\Action(
-                    $data['name'],
-                    $data['args']
-                );
-            });
-        $this->_tracker = $objectManager->getObject($class, $arguments);
+        $this->_tracker = $this->createTracker();
     }
 
     /**
@@ -83,7 +68,7 @@ class TrackerTest extends \PHPUnit\Framework\TestCase
      *
      * @return array
      */
-    public function addQuoteDataProvider()
+    public static function addQuoteDataProvider()
     {
         return [
             [
@@ -143,7 +128,7 @@ class TrackerTest extends \PHPUnit\Framework\TestCase
      *
      * @return array
      */
-    public function addOrdersDataProvider()
+    public static function addOrdersDataProvider()
     {
         return [
             [

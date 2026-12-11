@@ -81,12 +81,8 @@ class CartPluginTest extends \PHPUnit\Framework\TestCase
     {
         $className = \Chessio\Matomo\CustomerData\Checkout\CartPlugin::class;
         $objectManager = new ObjectManager($this);
-        $sessionProxyClass = \Magento\Checkout\Model\Session\Proxy::class;
         $arguments = $objectManager->getConstructArguments($className, [
-            'checkoutSession' => $this->getMockBuilder($sessionProxyClass)
-                ->disableOriginalConstructor()
-                ->setMethods(['getQuote'])
-                ->getMock(),
+            'checkoutSession' => $this->createMock(\Magento\Checkout\Model\Session::class),
             'trackerFactory' => $this->createPartialMock(
                 \Chessio\Matomo\Model\TrackerFactory::class,
                 ['create']
