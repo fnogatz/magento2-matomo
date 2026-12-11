@@ -52,3 +52,31 @@ jobs:
           ./dev/ci/build.sh
         env:
           M2_VERSION: ${{ matrix.magento-version }}
+
+  module-tests:
+    runs-on: ubuntu-latest
+    name: Magento ${{ matrix.magento }} / PHP ${{ matrix.php }}
+    strategy:
+      matrix:
+        include:
+          - magento: '2.4.7-p10'
+            php: '8.2'
+            phpunit: '^9.6'
+          - magento: '2.4.7-p10'
+            php: '8.3'
+            phpunit: '^9.6'
+          - magento: '2.4.8-p5'
+            php: '8.3'
+            phpunit: '^10.5'
+          - magento: '2.4.8-p5'
+            php: '8.4'
+            phpunit: '^10.5'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          extensions: bcmath, gd, intl, soap, xsl, zip
+      - name: Test the module and its Composer requirements
+        run: ./dev/ci/test-module.sh "${{ matrix.magento }}" "${{ matrix.phpunit }}"

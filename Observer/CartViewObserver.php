@@ -64,13 +64,13 @@ class CartViewObserver implements ObserverInterface
      * @param \Chessio\Matomo\Model\Tracker $matomoTracker
      * @param \Chessio\Matomo\Helper\Tracker $trackerHelper
      * @param \Chessio\Matomo\Helper\Data $dataHelper
-     * @param \Magento\Checkout\Model\Session\Proxy $checkoutSession
+     * @param \Magento\Checkout\Model\Session $checkoutSession
      */
     public function __construct(
         \Chessio\Matomo\Model\Tracker $matomoTracker,
         \Chessio\Matomo\Helper\Tracker $trackerHelper,
         \Chessio\Matomo\Helper\Data $dataHelper,
-        \Magento\Checkout\Model\Session\Proxy $checkoutSession
+        \Magento\Checkout\Model\Session $checkoutSession
     ) {
         $this->_matomoTracker = $matomoTracker;
         $this->_trackerHelper = $trackerHelper;

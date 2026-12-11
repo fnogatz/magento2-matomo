@@ -1,0 +1,42 @@
+{
+    "name": "chessio/matomo-unit-tests",
+    "description": "Isolated dependencies for the Magento 2.4.7 and 2.4.8 unit tests",
+    "license": "AGPL-3.0-or-later",
+    "type": "project",
+    "repositories": [
+        {
+            "type": "path",
+            "url": "$MATOMO_MODULE_DIR",
+            "only": ["chessio/module-matomo"],
+            "options": {
+                "symlink": true,
+                "versions": {"chessio/module-matomo": "dev-ci"}
+            }
+        },
+        {
+            "type": "composer",
+            "url": "https://mirror.mage-os.org/",
+            "only": ["magento/*"]
+        }
+    ],
+    "require-dev": {
+        "chessio/module-matomo": "dev-ci",
+        "phpunit/phpunit": "^9.6 || ^10.5"
+    },
+    "conflict": {
+        "pear/archive_tar": "*"
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-xn7j-m1zk-v6f1": {
+                        "on-block": true,
+                        "on-audit": false,
+                        "reason": "Magento 2.4.7 and 2.4.8 require laminas-filter 2.x. These unit tests do not extract archives and exclude pear/archive_tar."
+                    }
+                }
+            }
+        }
+    }
+}
